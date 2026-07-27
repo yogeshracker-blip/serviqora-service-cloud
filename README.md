@@ -120,11 +120,5 @@ npm run lint
 Never commit `.env` files, access tokens, database files, or real Kubernetes secrets. Rotate any secret that was previously committed. Production deployments should use a managed PostgreSQL service, TLS, an external secret manager, centralized logs, metrics, traces, backups, and tested disaster recovery.
 
 See `SECURITY.md`, `docs/IMPLEMENTATION_REPORT.md`, `docs/TECHNOLOGY-STACK.md`, `docs/AZURE-DEPLOYMENT-GUIDE.md`, and `docs/ROADMAP.md` for the detailed design and remaining work.
-# serviqora-service-cloud
-# serviqora-service-cloud
-# serviqora-service-cloud
-# serviqora-service-cloud
-# serviqora-service-cloud
-# serviqora-service-cloud
-# serviqora-service-cloud
-# serviqora-service-cloud
+
+- `docs/VS-CODE-COPILOT-CLAUDE-WORKFLOW.md`: VS Code, GitHub Copilot, Claude, validation, branching, and development workflow
