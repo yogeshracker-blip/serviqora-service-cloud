@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply h-full bg-slate-100 antialiased; }
+  body { @apply min-h-full font-sans text-slate-900; }
+  #root { @apply min-h-screen; }
+  th { @apply px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500; }
+  td { @apply whitespace-nowrap px-5 py-4 text-sm text-slate-600; }
+}
+
+@layer components {
+  .btn-primary { @apply inline-flex items-center justify-center rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-secondary { @apply inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500; }
+  .btn-light { @apply inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-50; }
+  .btn-ghost-light { @apply inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10; }
+  .input { @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-100; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-slate-700; }
+  .card { @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm; }
+  .metric-card { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .badge { @apply inline-flex w-fit items-center rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.18em] text-primary-600; }
+  .error-banner { @apply mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700; }
+  .hero-panel { @apply rounded-3xl bg-gradient-to-br from-primary-950 via-slate-950 to-cyan-950 p-7 shadow-xl md:p-10; }
+  .page-heading { @apply flex flex-col gap-5 md:flex-row md:items-end md:justify-between; }
+  .page-heading h1 { @apply mt-2 text-3xl font-bold tracking-tight text-slate-950; }
+  .page-heading p:not(.eyebrow) { @apply mt-2 max-w-2xl text-sm leading-6 text-slate-500; }
+  .nav-link { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white; }
+  .nav-link-active { @apply bg-primary-500/15 text-cyan-200; }
+  .filter { @apply rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-primary-300 hover:text-primary-700; }
+  .filter-active { @apply rounded-full border border-primary-600 bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white; }
+}

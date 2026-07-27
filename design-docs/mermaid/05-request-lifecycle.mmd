@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> OPEN
+    OPEN --> TRIAGED: Agent triages
+    TRIAGED --> IN_PROGRESS: Agent starts work
+    IN_PROGRESS --> WAITING_FOR_CUSTOMER: More information required
+    WAITING_FOR_CUSTOMER --> IN_PROGRESS: Customer responds
+    IN_PROGRESS --> RESOLVED: Resolution supplied
+    RESOLVED --> CLOSED: Customer accepts or timeout expires
+    RESOLVED --> IN_PROGRESS: Customer reopens
+    CLOSED --> [*]

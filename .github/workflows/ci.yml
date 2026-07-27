@@ -1,0 +1,73 @@
+name: Serviqora CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app tests
+      - run: pytest --cov=app --cov-report=term-missing
+      - name: Validate PostgreSQL migration SQL
+        env:
+          DATABASE_URL: postgresql+asyncpg://serviqora:serviqora@localhost/serviqora
+          SECRET_KEY: ci-validation-secret-that-is-at-least-32-characters
+        run: alembic upgrade head --sql > /tmp/serviqora-migration.sql
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+  diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Render Mermaid sources
+        run: |
+          mkdir -p /tmp/serviqora-mermaid
+          for source in design-docs/mermaid/*.mmd; do
+            output="/tmp/serviqora-mermaid/$(basename "${source%.mmd}").svg"
+            npx --yes @mermaid-js/mermaid-cli@11.12.0 --input "$source" --output "$output"
+          done
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Azure Bicep templates
+        run: |
+          az bicep build --file infrastructure/azure/bootstrap.bicep --stdout > /dev/null
+          az bicep build --file infrastructure/azure/workload.bicep --stdout > /dev/null
+      - name: Validate deployment shell syntax
+        run: bash -n infrastructure/azure/scripts/deploy.sh
+

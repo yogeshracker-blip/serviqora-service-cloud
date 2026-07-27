@@ -1,0 +1,12 @@
+erDiagram
+    USERS ||--o{ ORGANIZATION_MEMBERSHIPS : has
+    ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERSHIPS : contains
+    ORGANIZATIONS ||--o{ SERVICE_PROJECTS : owns
+    SERVICE_PROJECTS ||--o{ REQUEST_TYPES : exposes
+    SERVICE_PROJECTS ||--o{ SERVICE_REQUESTS : receives
+    REQUEST_TYPES ||--o{ SERVICE_REQUESTS : classifies
+    USERS ||--o{ SERVICE_REQUESTS : reports
+    USERS ||--o{ SERVICE_REQUESTS : handles
+    SERVICE_REQUESTS ||--o{ REQUEST_COMMENTS : contains
+    ORGANIZATIONS ||--o{ AUDIT_EVENTS : records
+    USERS ||--o{ REFRESH_SESSIONS : owns

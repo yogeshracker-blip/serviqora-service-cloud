@@ -1,0 +1,19 @@
+flowchart LR
+    User[Customer or Agent Browser]
+    Frontend[Serviqora Web on Azure Container Apps]
+    Backend[Serviqora FastAPI on Azure Container Apps]
+    Database[(Azure Database for PostgreSQL Flexible Server)]
+    Vault[Azure Key Vault]
+    Storage[Azure Blob Storage]
+    Monitor[Application Insights and Log Analytics]
+    Registry[Azure Container Registry]
+
+    User -->|HTTPS| Frontend
+    Frontend -->|Internal HTTPS API calls| Backend
+    Backend -->|Private TCP 5432| Database
+    Backend -->|Managed identity| Vault
+    Backend -->|Managed identity| Storage
+    Frontend -. pulls image .-> Registry
+    Backend -. pulls image .-> Registry
+    Frontend --> Monitor
+    Backend --> Monitor

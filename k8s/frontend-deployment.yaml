@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serviqora-frontend
+  namespace: serviqora
+  labels:
+    app: serviqora-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: serviqora-frontend
+  template:
+    metadata:
+      labels:
+        app: serviqora-frontend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ghcr.io/your-org/serviqora-frontend:2.0.0
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: serviqora
+spec:
+  selector:
+    app: serviqora-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

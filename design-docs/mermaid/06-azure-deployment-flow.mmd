@@ -1,0 +1,17 @@
+flowchart TD
+    Developer[Developer or CI pipeline]
+    Bicep[Azure Bicep templates]
+    Platform[Deploy Azure platform resources]
+    Build[Build frontend and backend containers]
+    ACR[Push images to Azure Container Registry]
+    Workload[Deploy Container Apps and migration job]
+    Migrate[Run Alembic migration job]
+    Verify[Verify health endpoints]
+
+    Developer --> Bicep
+    Bicep --> Platform
+    Platform --> Build
+    Build --> ACR
+    ACR --> Workload
+    Workload --> Migrate
+    Migrate --> Verify

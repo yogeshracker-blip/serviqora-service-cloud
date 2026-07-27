@@ -1,0 +1,13 @@
+sequenceDiagram
+    autonumber
+    actor Browser
+    participant API as Serviqora API
+    participant DB as PostgreSQL
+
+    Browser->>API: POST /api/v1/auth/refresh
+    Note over Browser,API: HttpOnly refresh cookie is included
+    API->>DB: Find and lock hashed refresh session
+    API->>DB: Revoke previous refresh session
+    API->>DB: Create replacement refresh session
+    DB-->>API: Commit transaction
+    API-->>Browser: Return access token and new refresh cookie

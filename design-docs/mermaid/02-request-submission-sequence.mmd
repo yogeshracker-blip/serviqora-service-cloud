@@ -1,0 +1,16 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant Web as Serviqora Web
+    participant API as Serviqora API
+    participant DB as PostgreSQL
+
+    Customer->>Web: Select a service and request type
+    Web->>API: POST /api/v1/requests
+    API->>DB: Validate organization membership
+    API->>DB: Validate request type
+    API->>DB: Lock service project counter
+    API->>DB: Insert request and audit event
+    DB-->>API: Commit transaction
+    API-->>Web: Return HTTP 201 and request key
+    Web-->>Customer: Display request details
