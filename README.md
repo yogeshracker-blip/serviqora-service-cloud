@@ -121,3 +121,4 @@ Never commit `.env` files, access tokens, database files, or real Kubernetes sec
 
 See `SECURITY.md`, `docs/IMPLEMENTATION_REPORT.md`, `docs/TECHNOLOGY-STACK.md`, `docs/AZURE-DEPLOYMENT-GUIDE.md`, and `docs/ROADMAP.md` for the detailed design and remaining work.
 # serviqora-service-cloud
+# serviqora-service-cloud
