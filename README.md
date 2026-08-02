@@ -73,6 +73,8 @@ export SECRET_KEY="replace-with-a-random-secret-of-at-least-32-characters"
 docker compose up --build
 ```
 
+For detailed local Compose behavior, expected images/containers, and healthcheck guidance, see `docs/DOCKER-COMPOSE-REFERENCE.md`.
+
 Open:
 
 - Web application: `http://localhost:8080`
