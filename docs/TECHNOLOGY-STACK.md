@@ -1,141 +1,204 @@
 # Serviqora technology stack
 
-This document identifies the languages, frameworks, libraries, databases, development tools, and Azure services used by Serviqora Service Cloud.
+## 1. Purpose
 
-## 1. Runtime languages
+This document explains what each technology does, where it is used, and when additional tools may be introduced. It also prevents common misunderstandings such as treating Node.js as the production web server or treating SQL and PostgreSQL as the same thing.
 
-| Technology | Version or range | Where it is used | Why it is used |
-|---|---:|---|---|
-| Python | 3.12+ | Backend API and database migrations | Strong async ecosystem, FastAPI support, clear domain modelling, and broad AI/automation library support |
-| Node.js | 22 LTS container image | Frontend dependency installation and production build | Executes npm, TypeScript compilation, Vite, ESLint, and the React build pipeline |
-| TypeScript | 5.7 | Frontend source code | Adds static typing to React components, API contracts, state, and routing |
-| JavaScript | Generated output | Browser runtime | TypeScript is compiled to browser-compatible JavaScript |
-| SQL | Generated and managed through SQLAlchemy/Alembic | PostgreSQL queries and schema migrations | Relational data access, constraints, transactions, indexes, and reporting |
-| Bash and PowerShell | Deployment scripts | Local automation and Azure deployment | Supports Linux/macOS shells and Windows PowerShell |
-| Bicep | Infrastructure as code | Azure resource deployment | Native Azure declarative infrastructure language with Azure Resource Manager integration |
+## 2. Complete phase sequence
 
-## 2. Frontend stack
+| Phase | Name | Current position | Primary outcome |
+|---:|---|---|---|
+| 0 | Developer setup and baseline validation | **Immediate next action** | A reproducible workstation, clean Git baseline, green tests, and a working local application |
+| 1 | Serviqora Request foundation | **Mostly implemented; must be fully validated and closed** | A secure multi-tenant request-management MVP |
+| 2 | Serviqora Request production maturity | **Planned next product phase** | A production-capable service desk with teams, SLAs, email, attachments, search, approvals, and reporting |
+| 3 | Core ITSM expansion | **Planned** | Incident, Problem, Change, and Service Catalog capabilities |
+| 4 | Knowledge and Assets | **Planned** | Knowledge management, asset lifecycle, CMDB relationships, and service context |
+| 5 | Automation, integrations, on-call, and Status | **Planned** | Event-driven operations, monitoring integrations, escalations, automation, and public status communication |
+| 6 | Serviqora AI and AIOps | **Planned after governed operational data exists** | Safe AI assistance for triage, knowledge, correlation, analysis, and controlled remediation |
+| 7 | Enterprise SaaS and commercial readiness | **Planned** | SSO, SCIM, billing, compliance, reliability, data governance, and enterprise operations |
+| 8 | Optional Kubernetes/AKS evolution | **Decision-gated; not the default next phase** | Move selected workloads to AKS only when measurable requirements justify the additional platform complexity |
 
-| Tool | Version | Purpose | Current status |
-|---|---:|---|---|
-| React | 18.3 | Component-based browser application | Implemented |
-| React DOM | 18.3 | React browser rendering | Implemented |
-| React Router | 6.28 | Client-side routes and protected pages | Implemented |
-| TypeScript | 5.7 | Type-safe frontend development | Implemented |
-| Vite | 6.0 | Development server and optimized production build | Implemented |
-| Tailwind CSS | 3.4 | Utility-first styling and responsive layouts | Implemented |
-| Redux Toolkit | 2.3 | Authentication and global client state | Implemented |
-| React Redux | 9.1 | React bindings for Redux | Implemented |
-| TanStack React Query | 5.62 | API data fetching, caching, loading, and invalidation | Implemented |
-| Axios | 1.7 | HTTP client and token refresh interceptors | Implemented |
-| ESLint | 9 | Frontend static analysis | Implemented in CI |
-| Nginx | 1.27 Alpine | Serves the built React files and proxies `/api` to FastAPI | Implemented for Docker and Azure Container Apps |
+## 3. Core technologies in simple language
+
+| Technology | Simple explanation | Serviqora use | Status |
+|---|---|---|---|
+| React | Builds the browser screens from reusable components | Portal, queues, dashboards, forms, administration | Implemented |
+| TypeScript | JavaScript with type checking | Safer frontend components, API models, state, routing | Implemented |
+| Node.js | Runs frontend development/build tools | `npm`, Vite, TypeScript, ESLint, production build | Implemented build dependency |
+| Vite | Fast frontend development server and build tool | Local React development and optimized bundle | Implemented |
+| Tailwind CSS | Utility classes for layout and styling | Responsive Serviqora UI | Implemented |
+| TanStack React Query | Retrieves and caches server data | Requests, projects, members, comments | Implemented |
+| Redux Toolkit | Stores selected global browser state | Authentication/session-related client state | Implemented |
+| Nginx | Serves built frontend files and proxies `/api` | Docker/Azure frontend container | Implemented |
+| Python | Backend programming language | API, domain logic, migrations, future automation/AI adapters | Implemented |
+| FastAPI | Python web API framework | REST endpoints and OpenAPI | Implemented |
+| Pydantic | Validates API input/output and settings | Contracts and configuration | Implemented |
+| SQLAlchemy | Python database layer/ORM | Models, queries, transactions | Implemented |
+| Alembic | Database schema version control | Upgrade/rollback migrations | Implemented |
+| SQL | Language used to query relational data | Constraints, reports, migrations, troubleshooting | Used through PostgreSQL/SQLAlchemy |
+| PostgreSQL | Database engine that stores and protects relational data | Users, tenancy, requests, workflow, audit, future modules | Implemented |
+| Docker | Packages application and dependencies into containers | Local and Azure image builds | Implemented |
+| Docker Compose | Runs several local containers together | Frontend, API, PostgreSQL | Implemented |
+| Git/GitHub | Version control and collaboration | Branches, pull requests, history, CI | Implemented workflow |
+| GitHub Actions | Automated validation/deployment workflow | Tests, builds, Bicep checks, Azure OIDC deployment | Implemented baseline |
+| Bicep | Azure infrastructure as code | Creates Azure resources consistently | Implemented baseline |
+| Azure CLI | Command-line Azure management tool | Deploys Bicep, builds images, starts jobs | Required for deployment |
+
+## 4. Version baseline
+
+| Technology | Documented version/range |
+|---|---:|
+| Python | 3.12+ |
+| Node.js | 22 LTS container image |
+| TypeScript | 5.7 |
+| React / React DOM | 18.3 |
+| React Router | 6.28 |
+| Vite | 6.0 |
+| Tailwind CSS | 3.4 |
+| Redux Toolkit | 2.3 |
+| TanStack React Query | 5.62 |
+| Axios | 1.7 |
+| FastAPI | 0.115 to below 1.0 |
+| Uvicorn | 0.32 to below 1.0 |
+| Pydantic | 2.10 to below 3.0 |
+| SQLAlchemy | 2.0.36 to below 3.0 |
+| asyncpg | 0.30 to below 1.0 |
+| Alembic | 1.14 to below 2.0 |
+| PostgreSQL local image | 17 Alpine |
+| Azure PostgreSQL template default | 16, parameterized by region support |
+| Nginx | 1.27 Alpine |
+
+Versions should be changed through dedicated dependency-maintenance work, not as incidental feature edits.
+
+## 5. Current backend stack
+
+- FastAPI and Uvicorn for the REST API.
+- Pydantic and Pydantic Settings for contracts/configuration.
+- SQLAlchemy AsyncIO and asyncpg for PostgreSQL access.
+- Alembic for migrations.
+- Azure Monitor OpenTelemetry integration when configured.
+
+## 6. Current frontend stack
+
+- React, TypeScript, React Router, Vite, and Tailwind CSS.
+- Redux Toolkit for selected global state.
+- TanStack React Query for server state.
+- Axios with authentication/refresh behavior.
+- Nginx for production static serving and API proxying.
 
 ### Node.js clarification
 
-Node.js is required to develop and build the frontend. The production browser does not run Node.js. The production frontend container uses Nginx to serve the static React build.
+Node.js is used to install packages, run the development server, lint, type-check, and build the React application. End users do not run Node.js in their browsers. The production frontend container serves compiled files through Nginx.
 
-## 3. Backend stack
-
-| Tool | Version range | Purpose | Current status |
-|---|---:|---|---|
-| FastAPI | 0.115 to below 1.0 | REST API framework and OpenAPI documentation | Implemented |
-| Uvicorn | 0.32 to below 1.0 | ASGI production process | Implemented |
-| Pydantic | 2.10 to below 3.0 | Request validation and response models | Implemented |
-| Pydantic Settings | 2.6 to below 3.0 | Environment-based application configuration | Implemented |
-| SQLAlchemy AsyncIO | 2.0.36 to below 3.0 | ORM, transactions, and asynchronous database access | Implemented |
-| asyncpg | 0.30 to below 1.0 | Native asynchronous PostgreSQL driver | Implemented |
-| Alembic | 1.14 to below 2.0 | Versioned database schema migrations | Implemented |
-| python-multipart | 0.0.20 to below 1.0 | Form and multipart request parsing | Implemented |
-| Azure Monitor OpenTelemetry | 1.8 to below 2.0 | Sends traces, metrics, logs, and request telemetry to Application Insights when configured | Implemented and enabled only in Azure-configured environments |
-
-## 4. Database and data layer
-
-### PostgreSQL
-
-PostgreSQL is the primary relational database. It stores:
-
-- Users and refresh sessions
-- Organizations and memberships
-- Service projects and request types
-- Service requests and request comments
-- SLA timestamps
-- Audit events
-
-Local development uses the official PostgreSQL 17 Alpine container. The Azure template defaults to Azure Database for PostgreSQL Flexible Server version 16 because Azure version availability can differ by region. The version is a Bicep parameter and can be raised after confirming support in the selected Azure region.
+## 7. Data layer
 
 ### SQL versus PostgreSQL
 
-SQL is the query language. PostgreSQL is the database-management system that executes SQL and provides transactions, constraints, indexes, concurrency controls, backups, and high-availability features.
+- **SQL** is a language.
+- **PostgreSQL** is the database-management system that executes SQL and provides transactions, constraints, indexes, concurrency, backup, and recovery capabilities.
 
-### Redis
+### Redis position
 
-Redis is not currently required by the implemented request-management vertical slice. It should be added only when Serviqora needs capabilities such as distributed caching, rate-limiting counters, short-lived locks, presence, or high-volume event coordination. Avoiding an unused Redis dependency reduces cost and operational complexity.
+Redis is not required by the documented Phase 1 vertical slice. Add it only when measured needs arise, such as distributed rate limiting, caching, short-lived locks, presence, or high-volume coordination. Do not add it merely because many web architectures include it.
 
-## 5. Testing and quality tools
+## 8. Testing and quality tools
 
-| Tool | Purpose |
-|---|---|
-| pytest | Backend unit and API tests |
-| pytest-asyncio | Async test support |
-| pytest-cov | Backend coverage reporting |
-| HTTPX | FastAPI API test client |
-| aiosqlite | Fast local test database adapter |
-| Ruff | Python linting and import checks |
-| mypy | Strict Python static type checking foundation |
-| TypeScript compiler | Frontend type validation |
-| ESLint | Frontend linting |
-| GitHub Actions | Automated backend and frontend validation |
-
-A PostgreSQL integration-test job and browser end-to-end tests should be added before production release.
-
-## 6. Local development and container tools
-
-| Tool | Purpose |
-|---|---|
-| Docker Engine or Docker Desktop | Builds and runs application containers |
-| Docker Compose | Runs React/Nginx, FastAPI, and PostgreSQL together locally |
-| Azure CLI | Deploys and manages Azure resources |
-| Azure Container Registry Tasks | Builds container images in Azure without requiring a local Docker daemon |
-| Git | Source control |
-| Visual Studio Code | Recommended development environment |
-
-Podman can be used for local container work where Docker-compatible Compose support is available, but the documented cloud deployment uses Azure CLI and ACR Tasks.
-
-## 7. Azure production services
-
-| Application capability | Azure service | Status in repository |
+| Tool | Purpose | Phase expectation |
 |---|---|---|
-| Public React web application | Azure Container Apps | Bicep implemented |
-| Internal FastAPI service | Azure Container Apps | Bicep implemented |
-| Database migration execution | Azure Container Apps Job | Bicep implemented |
-| Container registry | Azure Container Registry | Bicep implemented |
-| Managed PostgreSQL | Azure Database for PostgreSQL Flexible Server | Bicep implemented |
+| pytest / pytest-asyncio | Backend tests | Phase 0–1 and every later phase |
+| pytest-cov | Coverage reporting | Phase 0–1 onward |
+| HTTPX | API test client | Current |
+| aiosqlite | Fast unit/API test adapter | Current; supplement with PostgreSQL integration tests |
+| Ruff | Python lint/import checks | Phase 0 onward |
+| mypy | Python type checking | Phase 0 onward |
+| TypeScript compiler | Frontend type validation | Phase 0 onward |
+| ESLint | Frontend linting | Phase 0 onward |
+| Playwright | Browser end-to-end tests | Add during Phase 1 closure |
+| PostgreSQL test service/container | Real database behavior and concurrency | Add during Phase 1 closure |
+| Load/performance tooling | Capacity and reliability validation | Phases 2 and 7 |
+| Security scanners | Dependencies, containers, IaC, secrets | Phase 0 baseline; mature through Phase 7 |
+
+## 9. Azure production baseline
+
+| Capability | Azure service | Current status |
+|---|---|---|
+| Public React/Nginx container | Azure Container Apps | Bicep implemented |
+| Internal FastAPI container | Azure Container Apps | Bicep implemented |
+| One-time database migrations | Azure Container Apps Job | Bicep implemented |
+| Container images | Azure Container Registry | Bicep implemented |
+| Relational database | Azure Database for PostgreSQL Flexible Server | Bicep implemented |
 | Secrets | Azure Key Vault | Bicep implemented |
-| Passwordless Azure resource access | User-assigned managed identity | Bicep implemented |
-| Attachments storage foundation | Azure Blob Storage | Resource and RBAC implemented; attachment API remains roadmap work |
-| Centralized container logs | Log Analytics Workspace | Bicep implemented |
-| Application tracing and telemetry | Application Insights plus Azure Monitor OpenTelemetry | Bicep and backend integration implemented |
-| Private database connectivity | Azure Virtual Network and Private DNS | Bicep implemented |
-| Edge WAF and global routing | Azure Front Door Premium | Recommended production-hardening phase; not yet provisioned |
-| Async event processing | Azure Service Bus and Container Apps Jobs | Future Serviqora Automate/notification phase |
-| AI capabilities | Azure OpenAI or Microsoft Foundry | Future Serviqora AI phase; no AI dependency in current MVP |
+| Workload access | User-assigned managed identity | Bicep implemented |
+| Attachment storage foundation | Azure Blob Storage | Resource/RBAC baseline; feature planned in Phase 2 |
+| Logs | Log Analytics | Bicep implemented |
+| Application telemetry | Application Insights / Azure Monitor OpenTelemetry | Baseline implemented |
+| Private database traffic | VNet and private DNS | Bicep implemented |
 
-## 8. Why Azure Container Apps instead of AKS initially
+## 10. Technology additions by phase
 
-Azure Container Apps is the selected first production compute platform because the application is containerized but does not yet need direct Kubernetes API control. It reduces cluster administration while supporting managed ingress, revisions, autoscaling, jobs, managed identity, secrets, and VNet integration.
+### Phase 0–1
 
-AKS should be evaluated later only when there is a demonstrated requirement for:
+Use the current stack. Focus on reproducibility, testing, migrations, privacy, and tenant isolation. Avoid adding infrastructure merely for appearance.
 
-- Custom Kubernetes operators or custom resource definitions
-- Advanced service mesh control
-- Specialized node pools or GPU scheduling
-- Complex multi-cluster platform engineering
-- Kubernetes-native third-party products that cannot run on Container Apps
+### Phase 2
 
-## 9. Explicitly not selected
+Potential additions:
 
-- The production baseline is not based on AWS.
-- Amazon ECS, EKS, RDS, S3, CloudFront, and Route 53 are not required by the included deployment.
-- Kubernetes manifests are retained as a cloud-neutral reference, not as the primary Azure deployment path.
-- Microservices are not required for the current product stage; the backend remains a modular monolith.
+- Azure Blob Storage application adapter for attachments.
+- Malware-scanning integration selected through an architecture decision.
+- Email provider selected through an ADR; keep a provider abstraction.
+- Background worker/event mechanism if email, scanning, or reports require reliable asynchronous processing.
+- Search remains PostgreSQL-first unless measured requirements justify another service.
+
+### Phase 3
+
+Continue with PostgreSQL and the modular monolith. Add an outbox/event-processing foundation before cross-module asynchronous behavior. Do not split each ITSM module into a microservice by default.
+
+### Phase 4
+
+- PostgreSQL for asset/CI and knowledge metadata initially.
+- Blob Storage for article/attachment content where appropriate.
+- Azure AI Search is an option only when search scale or semantic capabilities justify it.
+
+### Phase 5
+
+Potential Azure services already identified in the supplied architecture options:
+
+- Azure Service Bus and/or Event Grid for durable event/integration flows.
+- Container Apps Jobs for finite/background jobs.
+- Durable Functions only when orchestration requirements justify it.
+- Azure Monitor integrations for alert ingestion.
+- Azure Communication Services or another approved provider for notifications, selected through an ADR.
+
+### Phase 6
+
+Potential services: Azure OpenAI or Microsoft Foundry, Azure AI Search, and content-safety controls. These are future options, not current dependencies. Model and service selection requires governance, privacy, cost, evaluation, and regional-availability review.
+
+### Phase 7
+
+Potential additions:
+
+- Microsoft Entra ID for enterprise identity.
+- Azure Front Door Premium/WAF for edge protection and global routing.
+- Defender for Cloud, Azure Policy, budgets, advanced monitoring, and compliance evidence.
+- API Management only if API product, governance, partner, or rate-plan requirements justify it.
+
+### Phase 8
+
+AKS may replace selected Container Apps workloads only after a formal decision. Managed PostgreSQL, Key Vault, ACR, and other Azure services can remain managed dependencies.
+
+## 11. Explicit architecture choices
+
+- Azure, not AWS, is the supported production baseline.
+- Azure Container Apps, not AKS, is the initial compute target.
+- PostgreSQL is the primary database.
+- The backend remains a modular monolith until extraction has measurable benefit.
+- Redis, microservices, AI services, search services, and AKS are not added before a real need exists.
+
+## Status language used in these documents
+
+- **Implemented**: code or infrastructure is present in the supplied project baseline.
+- **Partially implemented**: a foundation exists, but production behavior, validation, or supporting capabilities are incomplete.
+- **Planned**: intentionally sequenced future work; it must not be presented as available functionality.
+- **Optional**: considered only after a formal architecture decision and measurable need.
+- **Recommended**: proposed programme guidance added in revision 3.0; it is not evidence that the feature already exists.
