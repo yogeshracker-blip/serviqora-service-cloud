@@ -1,4 +1,5 @@
 import uuid
+from typing import cast
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -28,7 +29,7 @@ async def get_membership(
             OrganizationMembership.organization_id == organization_id,
         )
     )
-    return await db.scalar(statement)
+    return cast(OrganizationMembership | None, await db.scalar(statement))
 
 
 async def require_membership(
@@ -39,7 +40,13 @@ async def require_membership(
 ) -> OrganizationMembership:
     membership = await get_membership(db, user_id, organization_id)
     if membership is None:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Organization access denied")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Organization access denied",
+        )
     if allowed_roles is not None and membership.role not in allowed_roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Role does not permit this action")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role does not permit this action",
+        )
     return membership

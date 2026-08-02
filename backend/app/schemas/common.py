@@ -1,5 +1,6 @@
-from datetime import datetime
 import uuid
+from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -18,5 +19,5 @@ class AuditEventResponse(ORMModel):
     entity_type: str
     entity_id: str
     action: str
-    event_data: dict
+    event_data: dict[str, Any]
     created_at: datetime

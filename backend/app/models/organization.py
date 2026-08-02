@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import enum
+import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, Enum, ForeignKey, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,8 +10,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.session import Base
 from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
 
+if TYPE_CHECKING:
+    from app.models.request import ServiceRequest
+    from app.models.service_project import ServiceProject
+    from app.models.user import User
 
-class OrganizationRole(str, enum.Enum):
+
+class OrganizationRole(enum.StrEnum):
     OWNER = "OWNER"
     ADMIN = "ADMIN"
     AGENT = "AGENT"
@@ -41,10 +48,10 @@ class OrganizationMembership(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         UniqueConstraint("organization_id", "user_id", name="uq_organization_membership"),
     )
 
-    organization_id: Mapped[object] = mapped_column(
+    organization_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True
     )
-    user_id: Mapped[object] = mapped_column(
+    user_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     role: Mapped[OrganizationRole] = mapped_column(

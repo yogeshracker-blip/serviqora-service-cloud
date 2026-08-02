@@ -6,6 +6,7 @@ from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import LoginRequest, RegisterRequest, SessionResponse
 from app.schemas.organization import MembershipResponse
+from app.schemas.user import UserResponse
 from app.services import auth_service
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -36,7 +37,7 @@ async def _session_response(db: AsyncSession, user: User, access_token: str) -> 
     memberships = await auth_service.get_memberships(db, user.id)
     return SessionResponse(
         access_token=access_token,
-        user=user,
+        user=UserResponse.model_validate(user),
         memberships=[MembershipResponse.model_validate(item) for item in memberships],
     )
 

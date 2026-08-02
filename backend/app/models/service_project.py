@@ -1,15 +1,31 @@
 from __future__ import annotations
 
 import enum
+import uuid
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, Enum, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Enum,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
 
+if TYPE_CHECKING:
+    from app.models.organization import Organization
+    from app.models.request import ServiceRequest
 
-class ProjectTemplate(str, enum.Enum):
+
+class ProjectTemplate(enum.StrEnum):
     IT_SERVICE = "IT_SERVICE"
     EMPLOYEE_SERVICE = "EMPLOYEE_SERVICE"
     CUSTOMER_SERVICE = "CUSTOMER_SERVICE"
@@ -23,8 +39,10 @@ class ServiceProject(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         UniqueConstraint("organization_id", "key", name="uq_service_project_org_key"),
     )
 
-    organization_id: Mapped[object] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        index=True,
     )
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     key: Mapped[str] = mapped_column(String(12), nullable=False)
@@ -37,10 +55,12 @@ class ServiceProject(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     organization: Mapped[Organization] = relationship(back_populates="service_projects")
     request_types: Mapped[list[RequestType]] = relationship(
-        back_populates="service_project", cascade="all, delete-orphan"
+        back_populates="service_project",
+        cascade="all, delete-orphan",
     )
     requests: Mapped[list[ServiceRequest]] = relationship(
-        back_populates="service_project", cascade="all, delete-orphan"
+        back_populates="service_project",
+        cascade="all, delete-orphan",
     )
 
 
@@ -50,14 +70,14 @@ class RequestType(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         UniqueConstraint("service_project_id", "name", name="uq_request_type_project_name"),
     )
 
-    service_project_id: Mapped[object] = mapped_column(
+    service_project_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("service_projects.id", ondelete="CASCADE"), index=True
     )
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     icon: Mapped[str] = mapped_column(String(40), default="request", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    form_schema: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    form_schema: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
 
     service_project: Mapped[ServiceProject] = relationship(back_populates="request_types")
     requests: Mapped[list[ServiceRequest]] = relationship(back_populates="request_type")

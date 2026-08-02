@@ -21,8 +21,11 @@ router = APIRouter(prefix="/service-projects", tags=["Service Projects"])
 async def list_service_projects(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
-    return await project_service.list_projects(db, current_user)
+) -> list[ServiceProjectResponse]:
+    return [
+        ServiceProjectResponse.model_validate(item)
+        for item in await project_service.list_projects(db, current_user)
+    ]
 
 
 @router.post("", response_model=ServiceProjectResponse, status_code=status.HTTP_201_CREATED)
@@ -30,8 +33,10 @@ async def create_service_project(
     payload: ServiceProjectCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
-    return await project_service.create_project(db, current_user, payload)
+) -> ServiceProjectResponse:
+    return ServiceProjectResponse.model_validate(
+        await project_service.create_project(db, current_user, payload)
+    )
 
 
 @router.get("/{project_id}", response_model=ServiceProjectResponse)
@@ -39,8 +44,10 @@ async def get_service_project(
     project_id: uuid.UUID,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
-    return await project_service.get_project(db, current_user, project_id)
+) -> ServiceProjectResponse:
+    return ServiceProjectResponse.model_validate(
+        await project_service.get_project(db, current_user, project_id)
+    )
 
 
 @router.get("/{project_id}/request-types", response_model=list[RequestTypeResponse])
@@ -48,8 +55,15 @@ async def list_request_types(
     project_id: uuid.UUID,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
-    return await project_service.list_request_types(db, current_user, project_id)
+) -> list[RequestTypeResponse]:
+    return [
+        RequestTypeResponse.model_validate(item)
+        for item in await project_service.list_request_types(
+            db,
+            current_user,
+            project_id,
+        )
+    ]
 
 
 @router.post(
@@ -62,5 +76,7 @@ async def create_request_type(
     payload: RequestTypeCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
-    return await project_service.create_request_type(db, current_user, project_id, payload)
+) -> RequestTypeResponse:
+    return RequestTypeResponse.model_validate(
+        await project_service.create_request_type(db, current_user, project_id, payload)
+    )

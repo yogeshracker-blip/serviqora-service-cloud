@@ -1,8 +1,8 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from fastapi import HTTPException, status
-from sqlalchemy import and_, func, or_, select
+from fastapi import HTTPException
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -12,9 +12,13 @@ from app.models.request import RequestComment, RequestPriority, RequestStatus, S
 from app.models.service_project import RequestType, ServiceProject
 from app.models.user import User
 from app.schemas.request import CommentCreate, ServiceRequestCreate, ServiceRequestUpdate
-from app.services.access_service import AGENT_ROLES, ELEVATED_ROLES, get_membership, require_membership
+from app.services.access_service import (
+    AGENT_ROLES,
+    ELEVATED_ROLES,
+    get_membership,
+    require_membership,
+)
 from app.services.audit_service import record_event
-
 
 SLA_TARGET_HOURS = {
     RequestPriority.CRITICAL: 4,
@@ -25,7 +29,11 @@ SLA_TARGET_HOURS = {
 
 ALLOWED_TRANSITIONS: dict[RequestStatus, set[RequestStatus]] = {
     RequestStatus.OPEN: {RequestStatus.TRIAGED, RequestStatus.IN_PROGRESS, RequestStatus.CANCELLED},
-    RequestStatus.TRIAGED: {RequestStatus.IN_PROGRESS, RequestStatus.WAITING_FOR_APPROVAL, RequestStatus.CANCELLED},
+    RequestStatus.TRIAGED: {
+        RequestStatus.IN_PROGRESS,
+        RequestStatus.WAITING_FOR_APPROVAL,
+        RequestStatus.CANCELLED,
+    },
     RequestStatus.IN_PROGRESS: {
         RequestStatus.WAITING_FOR_CUSTOMER,
         RequestStatus.WAITING_FOR_APPROVAL,
@@ -83,11 +91,16 @@ async def list_requests(
         return []
     all_org_ids = [membership.organization_id for membership in memberships]
     elevated_org_ids = [
-        membership.organization_id for membership in memberships if membership.role in ELEVATED_ROLES
+        membership.organization_id
+        for membership in memberships
+        if membership.role in ELEVATED_ROLES
     ]
     visibility = or_(
         ServiceRequest.organization_id.in_(elevated_org_ids),
-        and_(ServiceRequest.organization_id.in_(all_org_ids), ServiceRequest.reporter_id == user.id),
+        and_(
+            ServiceRequest.organization_id.in_(all_org_ids),
+            ServiceRequest.reporter_id == user.id,
+        ),
     )
     statement = (
         select(ServiceRequest)
@@ -134,7 +147,7 @@ async def create_request(
         reporter_id=user.id,
         sequence_number=project.request_counter,
         key=f"{project.key}-{project.request_counter}",
-        due_at=datetime.now(timezone.utc) + timedelta(hours=SLA_TARGET_HOURS[payload.priority]),
+        due_at=datetime.now(UTC) + timedelta(hours=SLA_TARGET_HOURS[payload.priority]),
         **payload.model_dump(),
     )
     db.add(request)
@@ -162,25 +175,47 @@ async def update_request(
     request, membership = await _accessible_request(db, user, request_id)
     values = payload.model_dump(exclude_unset=True)
     if membership.role == OrganizationRole.CUSTOMER:
-        if request.reporter_id != user.id or request.status not in {RequestStatus.OPEN, RequestStatus.TRIAGED}:
-            raise HTTPException(status_code=403, detail="Customer updates are no longer permitted")
+        if (
+            request.reporter_id != user.id
+            or request.status not in {RequestStatus.OPEN, RequestStatus.TRIAGED}
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Customer updates are no longer permitted",
+            )
         forbidden = set(values) - {"summary", "description"}
         if forbidden:
-            raise HTTPException(status_code=403, detail="Customers may update only summary and description")
+            raise HTTPException(
+                status_code=403,
+                detail="Customers may update only summary and description",
+            )
     elif membership.role not in AGENT_ROLES:
         raise HTTPException(status_code=403, detail="Role does not permit request updates")
 
     if "assignee_id" in values and values["assignee_id"] is not None:
-        assignee_membership = await get_membership(db, values["assignee_id"], request.organization_id)
-        if assignee_membership is None or assignee_membership.role not in AGENT_ROLES:
-            raise HTTPException(status_code=400, detail="Assignee must be an agent in this organization")
+        assignee_membership = await get_membership(
+            db,
+            values["assignee_id"],
+            request.organization_id,
+        )
+        if (
+            assignee_membership is None
+            or assignee_membership.role not in AGENT_ROLES
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="Assignee must be an agent in this organization",
+            )
 
     changed = {}
     for key, value in values.items():
         old_value = getattr(request, key)
         if old_value != value:
             setattr(request, key, value)
-            changed[key] = {"from": str(old_value) if old_value is not None else None, "to": str(value) if value is not None else None}
+            changed[key] = {
+                "from": str(old_value) if old_value is not None else None,
+                "to": str(value) if value is not None else None,
+            }
     if changed:
         await record_event(
             db,
@@ -206,8 +241,11 @@ async def transition_request(
         )
     if membership.role == OrganizationRole.CUSTOMER:
         allowed_customer = (
-            (request.status == RequestStatus.RESOLVED and target in {RequestStatus.CLOSED, RequestStatus.OPEN})
-            or (request.status in {RequestStatus.OPEN, RequestStatus.TRIAGED} and target == RequestStatus.CANCELLED)
+            request.status == RequestStatus.RESOLVED
+            and target in {RequestStatus.CLOSED, RequestStatus.OPEN}
+        ) or (
+            request.status in {RequestStatus.OPEN, RequestStatus.TRIAGED}
+            and target == RequestStatus.CANCELLED
         )
         if request.reporter_id != user.id or not allowed_customer:
             raise HTTPException(status_code=403, detail="Customer cannot perform this transition")
@@ -217,7 +255,7 @@ async def transition_request(
     old_status = request.status
     request.status = target
     if target == RequestStatus.RESOLVED:
-        request.resolved_at = datetime.now(timezone.utc)
+        request.resolved_at = datetime.now(UTC)
     elif target == RequestStatus.OPEN:
         request.resolved_at = None
     await record_event(
@@ -246,8 +284,12 @@ async def add_comment(
         is_internal=payload.is_internal,
     )
     db.add(comment)
-    if not payload.is_internal and membership.role in AGENT_ROLES and request.first_response_at is None:
-        request.first_response_at = datetime.now(timezone.utc)
+    if (
+        not payload.is_internal
+        and membership.role in AGENT_ROLES
+        and request.first_response_at is None
+    ):
+        request.first_response_at = datetime.now(UTC)
     await db.flush()
     await record_event(
         db,
@@ -259,11 +301,14 @@ async def add_comment(
         {"comment_id": str(comment.id)},
     )
     await db.commit()
-    return await db.scalar(
+    comment_result = await db.scalar(
         select(RequestComment)
         .options(selectinload(RequestComment.author))
         .where(RequestComment.id == comment.id)
     )
+    if comment_result is None:
+        raise HTTPException(status_code=500, detail="Failed to retrieve created comment")
+    return comment_result
 
 
 async def list_audit_events(
@@ -288,9 +333,24 @@ async def dashboard_summary(db: AsyncSession, user: User) -> dict[str, int]:
     waiting = {RequestStatus.WAITING_FOR_CUSTOMER, RequestStatus.WAITING_FOR_APPROVAL}
     return {
         "total_requests": len(requests),
-        "open_requests": sum(item.status in {RequestStatus.OPEN, RequestStatus.TRIAGED} for item in requests),
-        "in_progress_requests": sum(item.status == RequestStatus.IN_PROGRESS for item in requests),
-        "waiting_requests": sum(item.status in waiting for item in requests),
-        "resolved_requests": sum(item.status in {RequestStatus.RESOLVED, RequestStatus.CLOSED} for item in requests),
-        "unassigned_requests": sum(item.assignee_id is None for item in requests),
+        "open_requests": sum(
+            item.status in {RequestStatus.OPEN, RequestStatus.TRIAGED}
+            for item in requests
+        ),
+        "in_progress_requests": sum(
+            item.status == RequestStatus.IN_PROGRESS
+            for item in requests
+        ),
+        "waiting_requests": sum(
+            item.status in waiting
+            for item in requests
+        ),
+        "resolved_requests": sum(
+            item.status in {RequestStatus.RESOLVED, RequestStatus.CLOSED}
+            for item in requests
+        ),
+        "unassigned_requests": sum(
+            item.assignee_id is None
+            for item in requests
+        ),
     }

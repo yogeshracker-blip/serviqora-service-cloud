@@ -1,5 +1,6 @@
-from datetime import datetime
 import uuid
+from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -14,7 +15,7 @@ class ServiceRequestCreate(BaseModel):
     summary: str
     description: str | None = None
     priority: RequestPriority = RequestPriority.MEDIUM
-    custom_fields: dict = Field(default_factory=dict)
+    custom_fields: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("summary")
     @classmethod
@@ -86,7 +87,7 @@ class ServiceRequestResponse(ORMModel):
     description: str | None
     priority: RequestPriority
     status: RequestStatus
-    custom_fields: dict
+    custom_fields: dict[str, Any]
     reporter: UserResponse
     assignee: UserResponse | None
     due_at: datetime | None
