@@ -1,0 +1,416 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\main.py:1:1
+  |
+1 | / from contextlib import asynccontextmanager
+2 | |
+3 | | from fastapi import FastAPI
+4 | | from fastapi.middleware.cors import CORSMiddleware
+5 | |
+6 | | from app.api.v1.router import api_router
+7 | | from app.core.config import settings
+8 | | from app.core.telemetry import configure_telemetry
+  | |__________________________________________________^
+help: Organize imports
+   |
+9  |
+   -
+10 | configure_telemetry()
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app\models\audit.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | from typing import TYPE_CHECKING
+ 4 | |
+ 5 | | from sqlalchemy import ForeignKey, JSON, String, Uuid
+ 6 | | from sqlalchemy.orm import Mapped, mapped_column, relationship
+ 7 | |
+ 8 | | from app.db.session import Base
+ 9 | | from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+   | |_________________________________________________________________^
+10 |
+11 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+  |
+4 |
+  - from sqlalchemy import ForeignKey, JSON, String, Uuid
+5 + from sqlalchemy import JSON, ForeignKey, String, Uuid
+6 | from sqlalchemy.orm import Mapped, mapped_column, relationship
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app\models\request.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | from datetime import datetime
+ 4 | | from enum import StrEnum
+ 5 | | from typing import TYPE_CHECKING
+ 6 | |
+ 7 | | from sqlalchemy import (
+ 8 | |     Boolean,
+ 9 | |     DateTime,
+10 | |     Enum,
+11 | |     ForeignKey,
+12 | |     Integer,
+13 | |     JSON,
+14 | |     String,
+15 | |     Text,
+16 | |     UniqueConstraint,
+17 | |     Uuid,
+18 | | )
+19 | | from sqlalchemy.orm import Mapped, mapped_column, relationship
+20 | |
+21 | | from app.db.session import Base
+22 | | from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+   | |_________________________________________________________________^
+23 |
+24 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+7  | from sqlalchemy import (
+8  +     JSON,
+9  |     Boolean,
+--------------------------------------------------------------------------------
+13 |     Integer,
+   -     JSON,
+14 |     String,
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app\models\service_project.py:1:1
+   |
+ 1 | / from __future__ import annotations
+ 2 | |
+ 3 | | from enum import StrEnum
+ 4 | | from typing import TYPE_CHECKING
+ 5 | |
+ 6 | | from sqlalchemy import (
+ 7 | |     Boolean,
+ 8 | |     Enum,
+ 9 | |     ForeignKey,
+10 | |     Integer,
+11 | |     JSON,
+12 | |     String,
+13 | |     Text,
+14 | |     UniqueConstraint,
+15 | |     Uuid,
+16 | | )
+17 | | from sqlalchemy.orm import Mapped, mapped_column, relationship
+18 | |
+19 | | from app.db.session import Base
+20 | | from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+   | |_________________________________________________________________^
+21 |
+22 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+6  | from sqlalchemy import (
+7  +     JSON,
+8  |     Boolean,
+9  |     Enum,
+10 |     ForeignKey,
+11 |     Integer,
+   -     JSON,
+12 |     String,
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app\models\service_project.py:23:5
+   |
+22 |   if TYPE_CHECKING:
+23 | /     from app.models.organization import Organization
+24 | |     from app.models.request import RequestType, RequestType as ServiceRequest
+   | |_____________________________________________________________________________^
+help: Organize imports
+   |
+23 |     from app.models.organization import Organization
+   -     from app.models.request import RequestType, RequestType as ServiceRequest
+24 +     from app.models.request import RequestType
+25 +     from app.models.request import RequestType as ServiceRequest
+26 |
+   |
+
+E501 Line too long (106 > 100)
+  --> backend\app\schemas\auth.py:41:101
+   |
+39 |         if not all(checks):
+40 |             raise ValueError(
+41 |                 "password must be at least 10 characters and include upper, lower, and numeric characters"
+   |                                                                                                     ^^^^^^
+42 |             )
+43 |         return value
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\schemas\common.py:1:1
+  |
+1 | / from datetime import datetime
+2 | | import uuid
+3 | |
+4 | | from pydantic import BaseModel, ConfigDict
+  | |__________________________________________^
+help: Organize imports
+  |
+1 + import uuid
+2 | from datetime import datetime
+  - import uuid
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\schemas\organization.py:1:1
+  |
+1 | / from datetime import datetime
+2 | | import uuid
+3 | |
+4 | | from pydantic import BaseModel, EmailStr
+5 | |
+6 | | from app.models.organization import OrganizationRole
+7 | | from app.schemas.common import ORMModel
+8 | | from app.schemas.user import UserResponse
+  | |_________________________________________^
+help: Organize imports
+  |
+1 + import uuid
+2 | from datetime import datetime
+  - import uuid
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\schemas\request.py:1:1
+  |
+1 | / from datetime import datetime
+2 | | import uuid
+3 | |
+4 | | from pydantic import BaseModel, Field, field_validator
+5 | |
+6 | | from app.models.request import RequestPriority, RequestStatus
+7 | | from app.schemas.common import ORMModel
+8 | | from app.schemas.user import UserResponse
+  | |_________________________________________^
+help: Organize imports
+  |
+1 + import uuid
+2 | from datetime import datetime
+  - import uuid
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\schemas\service_project.py:1:1
+  |
+1 | / from datetime import datetime
+2 | | import uuid
+3 | |
+4 | | from pydantic import BaseModel, Field, field_validator
+5 | |
+6 | | from app.models.service_project import ProjectTemplate
+7 | | from app.schemas.common import ORMModel
+  | |_______________________________________^
+help: Organize imports
+  |
+1 + import uuid
+2 | from datetime import datetime
+  - import uuid
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\schemas\user.py:1:1
+  |
+1 | / from datetime import datetime
+2 | | import uuid
+3 | |
+4 | | from pydantic import EmailStr
+5 | |
+6 | | from app.schemas.common import ORMModel
+  | |_______________________________________^
+help: Organize imports
+  |
+1 + import uuid
+2 | from datetime import datetime
+  - import uuid
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app\services\auth_service.py:1:1
+   |
+ 1 | / import re
+ 2 | | import uuid
+ 3 | | from datetime import UTC, datetime
+ 4 | |
+ 5 | | from fastapi import HTTPException, status
+ 6 | | from sqlalchemy import select, update
+ 7 | | from sqlalchemy.ext.asyncio import AsyncSession
+ 8 | | from sqlalchemy.orm import selectinload
+ 9 | |
+10 | | from app.core.security import (
+11 | |     create_access_token,
+12 | |     create_refresh_token,
+13 | |     TokenError,
+14 | |     decode_token,
+15 | |     hash_password,
+16 | |     hash_token_identifier,
+17 | |     verify_password,
+18 | | )
+19 | | from app.models.organization import Organization, OrganizationMembership, OrganizationRole
+20 | | from app.models.session import RefreshSession
+21 | | from app.models.user import User
+22 | | from app.schemas.auth import LoginRequest, RegisterRequest
+   | |__________________________________________________________^
+help: Organize imports
+   |
+10 | from app.core.security import (
+11 +     TokenError,
+12 |     create_access_token,
+13 |     create_refresh_token,
+   -     TokenError,
+14 |     decode_token,
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app\services\request_service.py:1:1
+   |
+ 1 | / import uuid
+ 2 | | from datetime import datetime, timedelta, timezone
+ 3 | |
+ 4 | | from fastapi import HTTPException, status
+ 5 | | from sqlalchemy import and_, func, or_, select
+ 6 | | from sqlalchemy.ext.asyncio import AsyncSession
+ 7 | | from sqlalchemy.orm import selectinload
+ 8 | |
+ 9 | | from app.models.audit import AuditEvent
+10 | | from app.models.organization import OrganizationMembership, OrganizationRole
+11 | | from app.models.request import RequestComment, RequestPriority, RequestStatus, ServiceRequest
+12 | | from app.models.service_project import RequestType, ServiceProject
+13 | | from app.models.user import User
+14 | | from app.schemas.request import CommentCreate, ServiceRequestCreate, ServiceRequestUpdate
+15 | | from app.services.access_service import (
+16 | |     AGENT_ROLES,
+17 | |     ELEVATED_ROLES,
+18 | |     get_membership,
+19 | |     require_membership,
+20 | | )
+21 | | from app.services.audit_service import record_event
+   | |___________________________________________________^
+help: Organize imports
+   |
+22 |
+   -
+23 | SLA_TARGET_HOURS = {
+   |
+
+F401 [*] `fastapi.status` imported but unused
+ --> backend\app\services\request_service.py:4:36
+  |
+2 | from datetime import datetime, timedelta, timezone
+3 |
+4 | from fastapi import HTTPException, status
+  |                                    ^^^^^^
+5 | from sqlalchemy import and_, func, or_, select
+6 | from sqlalchemy.ext.asyncio import AsyncSession
+  |
+help: Remove unused import: `fastapi.status`
+  |
+3 |
+  - from fastapi import HTTPException, status
+4 + from fastapi import HTTPException
+5 | from sqlalchemy import and_, func, or_, select
+  |
+
+F401 [*] `sqlalchemy.func` imported but unused
+ --> backend\app\services\request_service.py:5:30
+  |
+4 | from fastapi import HTTPException, status
+5 | from sqlalchemy import and_, func, or_, select
+  |                              ^^^^
+6 | from sqlalchemy.ext.asyncio import AsyncSession
+7 | from sqlalchemy.orm import selectinload
+  |
+help: Remove unused import: `sqlalchemy.func`
+  |
+4 | from fastapi import HTTPException, status
+  - from sqlalchemy import and_, func, or_, select
+5 + from sqlalchemy import and_, or_, select
+6 | from sqlalchemy.ext.asyncio import AsyncSession
+  |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> backend\app\services\request_service.py:150:29
+    |
+148 |         sequence_number=project.request_counter,
+149 |         key=f"{project.key}-{project.request_counter}",
+150 |         due_at=datetime.now(timezone.utc) + timedelta(hours=SLA_TARGET_HOURS[payload.priority]),
+    |                             ^^^^^^^^^^^^
+151 |         **payload.model_dump(),
+152 |     )
+    |
+help: Convert to `datetime.UTC` alias
+    |
+1   | import uuid
+    - from datetime import datetime, timedelta, timezone
+2   + from datetime import datetime, timedelta, timezone, UTC
+3   |
+--------------------------------------------------------------------------------
+149 |         key=f"{project.key}-{project.request_counter}",
+    -         due_at=datetime.now(timezone.utc) + timedelta(hours=SLA_TARGET_HOURS[payload.priority]),
+150 +         due_at=datetime.now(UTC) + timedelta(hours=SLA_TARGET_HOURS[payload.priority]),
+151 |         **payload.model_dump(),
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> backend\app\services\request_service.py:248:44
+    |
+246 |     request.status = target
+247 |     if target == RequestStatus.RESOLVED:
+248 |         request.resolved_at = datetime.now(timezone.utc)
+    |                                            ^^^^^^^^^^^^
+249 |     elif target == RequestStatus.OPEN:
+250 |         request.resolved_at = None
+    |
+help: Convert to `datetime.UTC` alias
+    |
+1   | import uuid
+    - from datetime import datetime, timedelta, timezone
+2   + from datetime import datetime, timedelta, timezone, UTC
+3   |
+--------------------------------------------------------------------------------
+247 |     if target == RequestStatus.RESOLVED:
+    -         request.resolved_at = datetime.now(timezone.utc)
+248 +         request.resolved_at = datetime.now(UTC)
+249 |     elif target == RequestStatus.OPEN:
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> backend\app\services\request_service.py:282:50
+    |
+280 |         and request.first_response_at is None
+281 |     ):
+282 |         request.first_response_at = datetime.now(timezone.utc)
+    |                                                  ^^^^^^^^^^^^
+283 |     await db.flush()
+284 |     await record_event(
+    |
+help: Convert to `datetime.UTC` alias
+    |
+1   | import uuid
+    - from datetime import datetime, timedelta, timezone
+2   + from datetime import datetime, timedelta, timezone, UTC
+3   |
+--------------------------------------------------------------------------------
+281 |     ):
+    -         request.first_response_at = datetime.now(timezone.utc)
+282 +         request.first_response_at = datetime.now(UTC)
+283 |     await db.flush()
+    |
+
+Found 18 errors.
+[*] 17 fixable with the `--fix` option.

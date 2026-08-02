@@ -1,10 +1,17 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from app.models.organization import OrganizationMembership
+    from app.models.request import ServiceRequest
+    from app.models.session import RefreshSession
 
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):

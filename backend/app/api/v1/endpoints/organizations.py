@@ -28,7 +28,7 @@ async def memberships(
     db: AsyncSession = Depends(get_db),
 ) -> list[MembershipResponse]:
     items = await get_memberships(db, current_user.id)
-    return [MembershipResponse.model_validate(item) for item in items]
+    return [MembershipResponse.model_validate(item) for item in list(items)]
 
 
 @router.get("/{organization_id}/members", response_model=list[OrganizationMemberResponse])
@@ -36,7 +36,7 @@ async def list_organization_members(
     organization_id: uuid.UUID,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+) -> list[OrganizationMemberResponse]:
     await require_membership(db, current_user.id, organization_id, MANAGER_ROLES)
     result = await db.scalars(
         select(OrganizationMembership)
@@ -44,7 +44,7 @@ async def list_organization_members(
         .where(OrganizationMembership.organization_id == organization_id)
         .order_by(OrganizationMembership.created_at)
     )
-    return list(result.all())
+    return [OrganizationMemberResponse.model_validate(item) for item in result.all()]
 
 
 @router.post(
@@ -57,10 +57,8 @@ async def add_organization_member(
     payload: AddOrganizationMemberRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
-    actor_membership = await require_membership(
-        db, current_user.id, organization_id, MANAGER_ROLES
-    )
+) -> OrganizationMemberResponse:
+    actor_membership = await require_membership(db, current_user.id, organization_id, MANAGER_ROLES)
     if payload.role == OrganizationRole.OWNER and actor_membership.role != OrganizationRole.OWNER:
         raise HTTPException(status_code=403, detail="Only an owner can grant the owner role")
     user = await db.scalar(select(User).where(User.email == payload.email.lower()))
@@ -93,4 +91,4 @@ async def add_organization_member(
         .options(selectinload(OrganizationMembership.user))
         .where(OrganizationMembership.id == membership.id)
     )
-    return result
+    return OrganizationMemberResponse.model_validate(result)

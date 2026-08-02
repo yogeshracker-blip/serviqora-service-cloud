@@ -8,6 +8,7 @@ Create Date: 2026-07-27
 from collections.abc import Sequence
 
 import sqlalchemy as sa
+
 from alembic import op
 
 revision: str = "20260727_0001"
@@ -59,8 +60,16 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("organization_id", "user_id", name="uq_organization_membership"),
     )
-    op.create_index("ix_organization_memberships_organization_id", "organization_memberships", ["organization_id"])
-    op.create_index("ix_organization_memberships_user_id", "organization_memberships", ["user_id"])
+    op.create_index(
+        "ix_organization_memberships_organization_id",
+        "organization_memberships",
+        ["organization_id"],
+    )
+    op.create_index(
+        "ix_organization_memberships_user_id",
+        "organization_memberships",
+        ["user_id"],
+    )
 
     op.create_table(
         "refresh_sessions",
@@ -110,7 +119,11 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
-        sa.ForeignKeyConstraint(["service_project_id"], ["service_projects.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["service_project_id"],
+            ["service_projects.id"],
+            ondelete="CASCADE",
+        ),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("service_project_id", "name", name="uq_request_type_project_name"),
     )
@@ -137,11 +150,31 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
-        sa.ForeignKeyConstraint(["assignee_id"], ["users.id"], ondelete="SET NULL"),
-        sa.ForeignKeyConstraint(["organization_id"], ["organizations.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["reporter_id"], ["users.id"], ondelete="RESTRICT"),
-        sa.ForeignKeyConstraint(["request_type_id"], ["request_types.id"], ondelete="RESTRICT"),
-        sa.ForeignKeyConstraint(["service_project_id"], ["service_projects.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["assignee_id"],
+            ["users.id"],
+            ondelete="SET NULL",
+        ),
+        sa.ForeignKeyConstraint(
+            ["organization_id"],
+            ["organizations.id"],
+            ondelete="CASCADE",
+        ),
+        sa.ForeignKeyConstraint(
+            ["reporter_id"],
+            ["users.id"],
+            ondelete="RESTRICT",
+        ),
+        sa.ForeignKeyConstraint(
+            ["request_type_id"],
+            ["request_types.id"],
+            ondelete="RESTRICT",
+        ),
+        sa.ForeignKeyConstraint(
+            ["service_project_id"],
+            ["service_projects.id"],
+            ondelete="CASCADE",
+        ),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("organization_id", "key", name="uq_request_org_key"),
         sa.UniqueConstraint("service_project_id", "sequence_number", name="uq_request_sequence"),

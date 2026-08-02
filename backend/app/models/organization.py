@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import enum
+from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, Enum, ForeignKey, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,8 +9,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.session import Base
 from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
 
+if TYPE_CHECKING:
+    from app.models.request import ServiceRequest
+    from app.models.service_project import ServiceProject
+    from app.models.user import User
 
-class OrganizationRole(str, enum.Enum):
+
+class OrganizationRole(StrEnum):
     OWNER = "OWNER"
     ADMIN = "ADMIN"
     AGENT = "AGENT"

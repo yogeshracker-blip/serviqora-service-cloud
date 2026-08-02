@@ -1,6 +1,6 @@
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import select, update
@@ -8,9 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.security import (
+    TokenError,
     create_access_token,
     create_refresh_token,
-    TokenError,
     decode_token,
     hash_password,
     hash_token_identifier,
@@ -65,7 +65,9 @@ async def register_user(
 ) -> tuple[User, str, str]:
     email = payload.email.lower()
     if await db.scalar(select(User.id).where(User.email == email)):
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email is already registered")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Email is already registered"
+        )
 
     user = User(
         full_name=payload.full_name,
@@ -73,7 +75,9 @@ async def register_user(
         password_hash=hash_password(payload.password),
         job_title=payload.job_title,
     )
-    organization = Organization(name=payload.company_name, slug=await _unique_slug(db, payload.company_name))
+    organization = Organization(
+        name=payload.company_name, slug=await _unique_slug(db, payload.company_name)
+    )
     db.add_all([user, organization])
     await db.flush()
     db.add(
@@ -98,7 +102,11 @@ async def login_user(
     ip_address: str | None = None,
 ) -> tuple[User, str, str]:
     user = await db.scalar(select(User).where(User.email == payload.email.lower()))
-    if user is None or not verify_password(payload.password, user.password_hash) or not user.is_active:
+    if (
+        user is None
+        or not verify_password(payload.password, user.password_hash)
+        or not user.is_active
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
@@ -134,7 +142,7 @@ async def rotate_refresh_token(
     session = await db.scalar(
         select(RefreshSession).where(RefreshSession.token_hash == token_hash).with_for_update()
     )
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if session is None or session.user_id != user_id:
         raise unauthorized
     if session.revoked_at is not None:
@@ -152,7 +160,7 @@ async def rotate_refresh_token(
         raise unauthorized
     expires_at = session.expires_at
     if expires_at.tzinfo is None:
-        expires_at = expires_at.replace(tzinfo=timezone.utc)
+        expires_at = expires_at.replace(tzinfo=UTC)
     if expires_at <= now:
         raise unauthorized
 
@@ -188,7 +196,7 @@ async def revoke_refresh_token(raw_token: str | None, db: AsyncSession) -> None:
         return
     session = await db.scalar(select(RefreshSession).where(RefreshSession.token_hash == token_hash))
     if session is not None and session.revoked_at is None:
-        session.revoked_at = datetime.now(timezone.utc)
+        session.revoked_at = datetime.now(UTC)
         await db.commit()
 
 
