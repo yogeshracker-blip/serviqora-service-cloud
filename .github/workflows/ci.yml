@@ -24,6 +24,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests
       - run: pytest --cov=app --cov-report=term-missing
+      - run: mypy app
       - name: Validate PostgreSQL migration SQL
         env:
           DATABASE_URL: postgresql+asyncpg://serviqora:serviqora@localhost/serviqora
