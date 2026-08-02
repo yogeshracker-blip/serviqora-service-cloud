@@ -1,5 +1,6 @@
-from datetime import datetime
 import uuid
+from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -47,7 +48,7 @@ class RequestTypeCreate(BaseModel):
     name: str
     description: str | None = None
     icon: str = "request"
-    form_schema: dict = Field(default_factory=dict)
+    form_schema: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("name")
     @classmethod
@@ -65,4 +66,4 @@ class RequestTypeResponse(ORMModel):
     description: str | None
     icon: str
     is_active: bool
-    form_schema: dict
+    form_schema: dict[str, Any]

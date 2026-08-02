@@ -1,3 +1,5 @@
+from typing import Literal, cast
+
 from fastapi import APIRouter, Cookie, Depends, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -6,6 +8,7 @@ from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import LoginRequest, RegisterRequest, SessionResponse
 from app.schemas.organization import MembershipResponse
+from app.schemas.user import UserResponse
 from app.services import auth_service
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -26,7 +29,7 @@ def _set_refresh_cookie(response: Response, token: str) -> None:
         value=token,
         httponly=True,
         secure=settings.COOKIE_SECURE,
-        samesite=settings.COOKIE_SAMESITE,
+        samesite=cast(Literal["lax", "strict", "none"] | None, settings.COOKIE_SAMESITE),
         path=COOKIE_PATH,
         max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
     )
@@ -36,7 +39,7 @@ async def _session_response(db: AsyncSession, user: User, access_token: str) -> 
     memberships = await auth_service.get_memberships(db, user.id)
     return SessionResponse(
         access_token=access_token,
-        user=user,
+        user=UserResponse.model_validate(user),
         memberships=[MembershipResponse.model_validate(item) for item in memberships],
     )
 
@@ -84,6 +87,7 @@ async def refresh(
 ) -> SessionResponse:
     if not refresh_token:
         from fastapi import HTTPException
+
         raise HTTPException(status_code=401, detail="Refresh token missing")
     user, access_token, new_refresh_token = await auth_service.rotate_refresh_token(
         refresh_token,
@@ -103,4 +107,3 @@ async def logout(
 ) -> None:
     await auth_service.revoke_refresh_token(refresh_token, db)
     response.delete_cookie(key=COOKIE_NAME, path=COOKIE_PATH)
-

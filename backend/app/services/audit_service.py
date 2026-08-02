@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,7 +13,7 @@ async def record_event(
     entity_type: str,
     entity_id: str,
     action: str,
-    event_data: dict | None = None,
+    event_data: dict[str, Any] | None = None,
 ) -> AuditEvent:
     event = AuditEvent(
         organization_id=organization_id,

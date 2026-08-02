@@ -34,7 +34,9 @@ async def list_projects(db: AsyncSession, user: User) -> list[ServiceProject]:
 async def get_project(db: AsyncSession, user: User, project_id: uuid.UUID) -> ServiceProject:
     project = await db.get(ServiceProject, project_id)
     if project is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Service project not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Service project not found"
+        )
     await require_membership(db, user.id, project.organization_id)
     return project
 

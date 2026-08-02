@@ -5,7 +5,7 @@ import json
 import os
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.core.config import settings
@@ -16,7 +16,7 @@ class TokenError(ValueError):
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _b64encode(data: bytes) -> str:
@@ -30,9 +30,7 @@ def _b64decode(data: str) -> bytes:
 
 def hash_password(plain: str) -> str:
     salt = os.urandom(16)
-    derived = hashlib.scrypt(
-        plain.encode("utf-8"), salt=salt, n=2**14, r=8, p=1, dklen=64
-    )
+    derived = hashlib.scrypt(plain.encode("utf-8"), salt=salt, n=2**14, r=8, p=1, dklen=64)
     return f"scrypt$16384$8$1${_b64encode(salt)}${_b64encode(derived)}"
 
 
@@ -118,7 +116,9 @@ def decode_token(token: str) -> dict[str, Any]:
         header = json.loads(_b64decode(header_text))
         if header.get("alg") != settings.ALGORITHM:
             raise TokenError("Unexpected signing algorithm")
-        payload = json.loads(_b64decode(payload_text))
+        payload: dict[str, Any] = json.loads(_b64decode(payload_text))
+        if not isinstance(payload, dict):
+            raise TokenError("Invalid token")
         if int(payload.get("exp", 0)) <= int(utcnow().timestamp()):
             raise TokenError("Token expired")
         return payload
