@@ -50,7 +50,7 @@ export default function RequestsPage() {
             className={status === item ? 'filter-active' : 'filter'}
             onClick={() => setStatus(item)}
           >
-            {item.replaceAll('_', ' ')}
+            {item.replace(/_/g, ' ')}
           </button>
         ))}
       </div>

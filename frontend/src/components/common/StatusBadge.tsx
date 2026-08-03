@@ -19,7 +19,7 @@ const priorityStyles: Record<RequestPriority, string> = {
 }
 
 export function StatusBadge({ status }: { status: RequestStatus }) {
-  return <span className={`badge ring-1 ring-inset ${statusStyles[status]}`}>{status.replaceAll('_', ' ')}</span>
+  return <span className={`badge ring-1 ring-inset ${statusStyles[status]}`}>{status.replace(/_/g, ' ')}</span>
 }
 
 export function PriorityBadge({ priority }: { priority: RequestPriority }) {

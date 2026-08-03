@@ -152,7 +152,7 @@ export default function RequestDetailPage() {
               >
                 <option value="" disabled>Select next status</option>
                 {availableTransitions.map((status) => (
-                  <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>
+                  <option key={status} value={status}>{status.replace(/_/g, ' ')}</option>
                 ))}
               </select>
               {transition.isError && (

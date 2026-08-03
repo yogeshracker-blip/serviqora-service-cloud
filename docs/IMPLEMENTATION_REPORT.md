@@ -41,3 +41,7 @@ The production architecture is now explicitly Azure-first. The repository includ
 The previously incomplete infrastructure directory has been populated with templates, parameters, deployment scripts, and a GitHub Actions OIDC workflow. A complete technology inventory is available in `docs/TECHNOLOGY-STACK.md`, and deployment instructions are available in `docs/AZURE-DEPLOYMENT-GUIDE.md`.
 
 The Phase 1 Mermaid document was recreated and accompanied by six raw `.mmd` files for direct use in Mermaid Live. Structural validation and Markdown/source synchronization passed. Local Bicep compilation was not possible because Azure CLI/Bicep was unavailable in the isolated execution environment; CI now compiles both templates before merge or deployment.
+
+## Revision 2.2: Phase 0-8 executable implementation guides
+
+The repository now includes procedural Phase 0-8 playbooks under `docs/development-plan/`. These guides add PowerShell and GUI instructions, exact code and infrastructure work, validation, security, troubleshooting, rollback, Copilot/Claude prompts, and definitions of done. Local Kubernetes learning assets were restructured into a Kustomize base/overlay model with PowerShell automation. Planned product capabilities remain unimplemented until their phase gate and definition of done are satisfied.

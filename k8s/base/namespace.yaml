@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: serviqora
+  labels:
+    app.kubernetes.io/name: serviqora-service-cloud
+    app.kubernetes.io/part-of: serviqora-service-cloud

@@ -72,3 +72,32 @@ jobs:
       - name: Validate deployment shell syntax
         run: bash -n infrastructure/azure/scripts/deploy.sh
 
+
+  kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: "v1.31.0"
+      - name: Render Kustomize base
+        run: kubectl kustomize k8s/base > /tmp/serviqora-k8s-base.yaml
+      - name: Render local Kind overlay
+        run: |
+          cp k8s/overlays/local-kind/secret.env.example k8s/overlays/local-kind/secret.env
+          kubectl kustomize k8s/overlays/local-kind > /tmp/serviqora-k8s-local.yaml
+          rm -f k8s/overlays/local-kind/secret.env
+      - name: Parse PowerShell Kubernetes scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem scripts/kubernetes/*.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$($_.Extent.File):$($_.Extent.StartLineNumber) $($_.Message)" }
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }

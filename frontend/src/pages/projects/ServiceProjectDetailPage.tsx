@@ -15,7 +15,7 @@ export default function ServiceProjectDetailPage() {
   return (
     <div className="space-y-7">
       <div className="page-heading">
-        <div><p className="eyebrow">{project.data.key} / {project.data.template.replaceAll('_', ' ')}</p><h1>{project.data.name}</h1><p>{project.data.description || 'Service portal and agent operations.'}</p></div>
+        <div><p className="eyebrow">{project.data.key} / {project.data.template.replace(/_/g, ' ')}</p><h1>{project.data.name}</h1><p>{project.data.description || 'Service portal and agent operations.'}</p></div>
         <Link className="btn-primary" to={`/portal?project=${projectId}`}>Open portal</Link>
       </div>
 

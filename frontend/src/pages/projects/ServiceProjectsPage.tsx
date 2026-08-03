@@ -50,7 +50,7 @@ export default function ServiceProjectsPage() {
               <div className="flex items-start justify-between"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-50 font-bold text-primary-700">{project.key.slice(0, 3)}</div><span className="badge bg-emerald-50 text-emerald-700">Portal enabled</span></div>
               <h2 className="mt-5 text-lg font-semibold text-slate-950 group-hover:text-primary-700">{project.name}</h2>
               <p className="mt-2 min-h-10 text-sm leading-5 text-slate-500">{project.description || 'No description supplied.'}</p>
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400"><span>{project.template.replaceAll('_', ' ')}</span><span>Open project &rarr;</span></div>
+              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400"><span>{project.template.replace(/_/g, ' ')}</span><span>Open project &rarr;</span></div>
             </Link>
           ))}
         </div>

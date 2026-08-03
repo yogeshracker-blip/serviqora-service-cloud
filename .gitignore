@@ -5,6 +5,7 @@
 
 # Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -19,6 +20,7 @@ htmlcov/
 # Node
 node_modules/
 dist/
+build/
 .npm/
 
 # IDE and OS
@@ -30,3 +32,11 @@ Thumbs.db
 # Generated and local
 *.log
 coverage/
+
+# Local Kubernetes generated secrets and cluster files
+k8s/overlays/local-kind/secret.env
+*.kubeconfig
+kind-config.generated.yaml
+
+# Local generated reports
+reports/

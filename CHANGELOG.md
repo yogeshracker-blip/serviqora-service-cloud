@@ -46,3 +46,23 @@
 - Kept Kubernetes manifests only as an optional future AKS reference.
 - Added CI validation for Bicep and the Azure deployment shell script.
 - Added optional Azure Monitor OpenTelemetry initialization to the FastAPI application.
+
+## 2.2.0 - Executable Phase 0-8 development program
+
+### Added
+
+- Detailed procedural guides for Phase 0, Phase 1, Phase 1.5, and Phases 2-8.
+- PowerShell, VS Code, GitHub, Podman Desktop, Kubernetes, and Azure portal procedures.
+- Kustomize base, local Kind overlay, development PostgreSQL component, advanced Kubernetes add-ons, and local PowerShell scripts.
+- Repository and path-scoped GitHub Copilot instructions.
+- Authorization matrix, test strategy, security-control matrix, definition of done, release strategy, troubleshooting guide, Copilot workflow, and prompt library.
+- Implementation status and feature dependency controls.
+
+### Changed
+
+- Replaced the short development plan with links to the authoritative phase program.
+- Reworked the README documentation map and start sequence.
+- Preserved previous flat Kubernetes manifests under `k8s/legacy-flat/` and made the Kustomize layout the supported learning path.
+- Kept Azure Container Apps as the initial production platform and AKS as a decision-gated Phase 8 option.
+- Corrected invalid `str, enum.StrEnum` multiple inheritance in four backend enums so the API test suite can start on supported Python versions.
+- Added CI rendering for the Kubernetes Kustomize base/local overlay and PowerShell syntax parsing.

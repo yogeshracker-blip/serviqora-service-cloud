@@ -1,53 +1,44 @@
 # Serviqora Service Cloud development plan
 
-## Delivered foundation
+The short roadmap has been replaced by an executable Phase 0-8 implementation program.
 
-- Multi-tenant organization model
-- Owner, administrator, agent, approver, and customer role model
-- Secure access and refresh-session lifecycle
-- Service projects and default request types
-- Request portal, queues, workflow, comments, internal notes, and audit history
-- React service-operations experience
-- Initial Alembic migration
-- Docker and Kubernetes baselines
-- Backend tests and CI configuration
+## Authoritative guides
 
-## Phase 2: Operational maturity
+Start with:
 
-- Organization invitations and member administration
-- Agent teams and project membership
-- SLA policy engine with business calendars and pause conditions
-- Assignment rules, queues, and workload balancing
-- Email ingestion and outbound notifications
-- Attachments with object storage and malware scanning
-- Search, pagination, saved filters, and bulk operations
-- PostgreSQL integration and concurrency tests
-- Browser end-to-end tests
-- Metrics, tracing, dashboards, alerting, backups, and restore tests
+- `docs/development-plan/00-MASTER-DEVELOPMENT-SEQUENCE.md`
+- `docs/development-plan/README.md`
 
-## Phase 3: ITSM expansion
+The phase sequence is:
 
-- Serviqora Incident and major incidents
-- Serviqora Problem and known errors
-- Serviqora Change with risk and approvals
-- Service catalog and fulfillment orchestration
-- Serviqora Knowledge
-- Serviqora Assets and configuration relationships
+```text
+Phase 0   Local baseline, Git, CI, documentation, and developer workflow
+Phase 1   Stabilize the current Serviqora Request foundation
+Phase 1.5 Local Kubernetes learning with Podman Desktop and Kind
+Phase 2   Production-mature Serviqora Request and Azure development deployment
+Phase 3   Incident, Problem, Change, and Service Catalog
+Phase 4   Knowledge and Assets/CMDB
+Phase 5   Automation, integrations, observability, on-call, and Status
+Phase 6   AI and AIOps with governance and evaluation
+Phase 7   Enterprise SaaS, security, reliability, compliance, and commercial readiness
+Phase 8   Container Apps hardening and optional production AKS evolution
+```
 
-## Phase 4: Automation and intelligence
+Every guide contains PowerShell and GUI procedures, required repository changes, data/API/UI design, tests, security gates, troubleshooting, rollback, Copilot/Claude prompts, and completion criteria.
 
-- Serviqora Automate rule engine
-- Webhook and integration framework
-- Monitoring and alert ingestion
-- On-call schedules and escalation
-- Serviqora Status
-- Serviqora AI with human approval, evidence, evaluation, and safety controls
+## Current implementation boundary
 
-## Engineering rules
+The repository contains a Serviqora Request MVP foundation and Azure/Compose baselines. It does not yet implement the production-maturity, ITSM, Knowledge, Assets, Automation, Status, AI, enterprise SaaS, or AKS capabilities described in later phases.
 
-- Preserve tenant boundaries in schema, queries, logs, caches, and events.
-- Add migrations for every schema change.
-- Add authorization tests for every new action.
-- Prefer a modular monolith until extraction has a measurable operational benefit.
-- Use an outbox or equivalent durable pattern before asynchronous integrations.
-- Never place secrets in source control.
+Use `docs/IMPLEMENTATION-STATUS-MATRIX.md` as the source of truth and update it only after the definition of done is satisfied.
+
+## Engineering controls
+
+Before implementing any phase, also read:
+
+- `docs/FEATURE-DEPENDENCY-MAP.md`
+- `docs/AUTHORIZATION-MATRIX.md`
+- `docs/TEST-STRATEGY.md`
+- `docs/SECURITY-CONTROL-MATRIX.md`
+- `docs/DEFINITION-OF-DONE.md`
+- `.github/copilot-instructions.md`

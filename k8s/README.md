@@ -1,15 +1,41 @@
-# Optional Kubernetes and AKS reference
+# Serviqora Kubernetes learning and future AKS structure
 
-These manifests are **not the primary Serviqora production deployment path**. The supported baseline is Azure Container Apps under `infrastructure/azure/`.
+Kubernetes has two separate purposes in this repository:
 
-Retain these manifests as portable reference material for a possible later Azure Kubernetes Service deployment when Serviqora requires direct Kubernetes API access, custom operators, service-mesh control, or other cluster-level capabilities.
+1. **Phase 1.5 local learning:** Podman Desktop + Kind, Kustomize, kubectl, probes, persistence, scaling, rollout, rollback, Ingress, NetworkPolicy, HPA, and Helm.
+2. **Phase 8 optional production AKS:** created only after the AKS adoption ADR is approved. Azure Container Apps remains the primary production platform today.
 
-Before using them:
+## Directory map
 
-1. Replace image references and the example hostname.
-2. Create `serviqora-secrets` through Azure Key Vault CSI Driver or another secret-management controller; never commit real credentials.
-3. Use Azure Database for PostgreSQL Flexible Server in production. `postgres-dev.yaml` is only for non-production clusters.
-4. Add AKS workload identity, Azure Container Registry integration, ingress/TLS, observability, backup, and policy controls.
-5. Extend egress policies for DNS, PostgreSQL, email, object storage, and observability endpoints.
+```text
+k8s/
+├── base/                    # Portable frontend/backend/migration resources
+├── components/dev-postgres # Development-only PostgreSQL StatefulSet
+├── overlays/local-kind/    # Local Podman Desktop + Kind configuration
+├── overlays/aks/           # Phase 8 guidance; not deployable yet
+├── addons/                 # Apply only after the baseline works
+└── legacy-flat/            # Original flat manifests retained for comparison
+```
 
-The frontend proxies `/api` to the backend service. TLS termination is expected at the ingress.
+## Automated local sequence
+
+Open PowerShell at the repository root:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\kubernetes\create-kind-cluster.ps1
+.\scripts\kubernetes\build-load-images.ps1
+.\scripts\kubernetes\deploy-local.ps1
+.\scripts\kubernetes\validate-local.ps1
+```
+
+In separate PowerShell windows:
+
+```powershell
+kubectl port-forward service/frontend 8080:80 -n serviqora
+kubectl port-forward service/backend 8000:8000 -n serviqora
+```
+
+Open `http://localhost:8080` and `http://localhost:8000/docs`.
+
+Read the full lab in `docs/development-plan/03-PHASE-1.5-LOCAL-KUBERNETES.md` before applying add-ons.

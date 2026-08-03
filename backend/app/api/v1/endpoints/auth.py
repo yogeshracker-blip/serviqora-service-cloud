@@ -34,9 +34,11 @@ def _set_refresh_cookie(response: Response, token: str) -> None:
 
 async def _session_response(db: AsyncSession, user: User, access_token: str) -> SessionResponse:
     memberships = await auth_service.get_memberships(db, user.id)
+    from app.schemas.user import UserResponse
+
     return SessionResponse(
         access_token=access_token,
-        user=user,
+        user=UserResponse.model_validate(user),
         memberships=[MembershipResponse.model_validate(item) for item in memberships],
     )
 

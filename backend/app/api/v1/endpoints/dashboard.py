@@ -14,5 +14,6 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 async def summary(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
-    return await dashboard_summary(db, current_user)
+) -> DashboardSummary:
+    result = await dashboard_summary(db, current_user)
+    return DashboardSummary.model_validate(result)

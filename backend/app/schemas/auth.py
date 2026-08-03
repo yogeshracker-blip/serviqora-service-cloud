@@ -38,7 +38,8 @@ class RegisterRequest(BaseModel):
         ]
         if not all(checks):
             raise ValueError(
-                "password must be at least 10 characters and include upper, lower, and numeric characters"
+                "password must be at least 10 characters and include upper, lower, "
+                "and numeric characters"
             )
         return value
 

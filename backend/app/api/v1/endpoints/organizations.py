@@ -36,7 +36,7 @@ async def list_organization_members(
     organization_id: uuid.UUID,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+ ) -> list[OrganizationMemberResponse]:
     await require_membership(db, current_user.id, organization_id, MANAGER_ROLES)
     result = await db.scalars(
         select(OrganizationMembership)
@@ -44,7 +44,7 @@ async def list_organization_members(
         .where(OrganizationMembership.organization_id == organization_id)
         .order_by(OrganizationMembership.created_at)
     )
-    return list(result.all())
+    return [OrganizationMemberResponse.model_validate(item) for item in result.all()]
 
 
 @router.post(
@@ -57,7 +57,7 @@ async def add_organization_member(
     payload: AddOrganizationMemberRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-):
+ ) -> OrganizationMemberResponse:
     actor_membership = await require_membership(
         db, current_user.id, organization_id, MANAGER_ROLES
     )
@@ -93,4 +93,4 @@ async def add_organization_member(
         .options(selectinload(OrganizationMembership.user))
         .where(OrganizationMembership.id == membership.id)
     )
-    return result
+    return OrganizationMemberResponse.model_validate(result)

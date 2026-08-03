@@ -1,35 +1,39 @@
 # Serviqora product roadmap
 
-## Serviqora Request
+This document is a product summary. The executable implementation source is `docs/development-plan/00-MASTER-DEVELOPMENT-SEQUENCE.md` and the phase-specific guides in the same directory.
 
-Current: organizations, roles and member administration, service projects, request types, portal, role-aware queues, controlled workflow, public replies, internal-note privacy, audit history, and simple priority-based response targets.
+## Current foundation
 
-Next: invitations, teams, assignment rules, business-calendar SLA policies, pause conditions, breach alerts, email channels, attachments, dynamic forms, approvals, knowledge deflection, satisfaction, analytics, and bulk operations.
+Serviqora Request currently includes organizations, roles, member administration, service projects, request types, a customer portal, role-aware queues, controlled workflow, public replies, internal-note privacy, audit history, and simple priority-based response targets.
 
-## Serviqora Incident
+## Phase 2: Serviqora Request production maturity
 
-Incident records, impact and urgency, service relationships, major-incident command, timelines, stakeholder communications, post-incident review, and problem linkage.
+Invitations, teams, assignment groups, attachments, Azure Blob Storage, dynamic/versioned forms, configurable queues, business-calendar SLA policies, background processing, notifications/email channels, reporting, PostgreSQL integration coverage, Playwright coverage, and validated Azure development deployment.
 
-## Serviqora Change
+## Phase 3: Core ITSM
 
-Change types, risk scoring, approvals, implementation and rollback plans, maintenance windows, conflict detection, calendar, evidence, and change success analytics.
+- Serviqora Incident and major-incident command
+- Problem management and known errors
+- Serviqora Change with risk, approvals, calendar, implementation and rollback controls
+- Service Catalog and fulfilment orchestration
 
-## Serviqora Assets
+## Phase 4: Knowledge and Assets
 
-Asset and configuration-item types, imports, discovery integrations, relationships, ownership, lifecycle, compliance, and request/incident/change linkage.
+- Serviqora Knowledge with draft-review-publish, versioning, permissions, search, feedback, deflection, and analytics
+- Serviqora Assets/CMDB with governed schemas, imports, relationships, lifecycle, ownership, and work-item linkage
 
-## Serviqora Automate
+## Phase 5: Automation and operations
 
-Triggers, conditions, actions, schedules, webhooks, secrets, retries, idempotency, audit, sandboxing, and reusable automation templates.
+Serviqora Automate, durable event/outbox processing, integrations, observability, on-call/escalation, alert ingestion/correlation, and Serviqora Status.
 
-## Serviqora AI
+## Phase 6: AI and AIOps
 
-Request classification, summarization, suggested responses, knowledge recommendations, duplicate detection, event correlation, root-cause assistance, and guarded remediation with human approval and evaluation.
+Tenant-safe retrieval, request/incident assistance, evaluated recommendations, source evidence, human approval, privacy controls, cost controls, and optional guarded AIOps.
 
-## Serviqora Knowledge
+## Phase 7: Enterprise SaaS
 
-Draft-review-publish lifecycle, permissions, versioning, full-text and semantic search, feedback, request deflection, and AI-grounded answer generation.
+Enterprise SSO/SCIM, tenant control plane, subscriptions/entitlements/metering, supply-chain security, SLOs, backup/restore/DR, privacy, and compliance-readiness controls.
 
-## Serviqora Status
+## Phase 8: Platform engineering
 
-Components, public incidents, maintenance, subscriber notifications, branded pages, service health history, and integration with major incidents.
+Harden Azure Container Apps first. Adopt production AKS only when an approved ADR proves that custom operators, service mesh, GPU, complex networking, multi-cluster, or other requirements justify its operational cost.
